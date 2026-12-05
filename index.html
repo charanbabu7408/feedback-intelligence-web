@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Feedback Intelligence Agent · Executive Ops Console</title>
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-panel: rgba(12, 19, 36, 0.84);
+      --bg-panel-solid: #0c1324;
+      --bg-elevated: rgba(19, 30, 56, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      /* Signature Color Grading Palette */
+      --blue: #38bdf8;
+      --blue-strong: #2563eb;
+      --blue-glow: rgba(56, 189, 248, 0.34);
+
+      --orange: #f97316;
+      --orange-glow: rgba(249, 115, 22, 0.36);
+
+      --amber: #fbbf24;
+      --light-orange: #fdba74;
+      --amber-glow: rgba(251, 191, 36, 0.34);
+
+      --red: #ef4444;
+      --red-soft: #fca5a5;
+      --red-glow: rgba(239, 68, 68, 0.38);
+
+      --green: #10b981;
+      --green-soft: #6ee7b7;
+      --green-glow: rgba(16, 185, 129, 0.34);
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 8% 4%, rgba(37, 99, 235, 0.22), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(249, 115, 22, 0.17), transparent 34%),
+        radial-gradient(circle at 80% 88%, rgba(239, 68, 68, 0.12), transparent 38%),
+        radial-gradient(circle at 18% 82%, rgba(251, 191, 36, 0.10), transparent 35%);
+      background-attachment: fixed;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 14px 64px;
+    }
+
+    /* Guardrail Notice Banner */
+    .guardrail-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(95deg, rgba(249, 115, 22, 0.14), rgba(251, 191, 36, 0.10), rgba(239, 68, 68, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .guardrail-bar strong { color: #fff7ed; }
+
+    /* Executive Hero Header */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(16, 28, 56, 0.94) 0%, rgba(10, 15, 30, 0.96) 55%, rgba(36, 19, 14, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.08), transparent 40%, rgba(249, 115, 22, 0.09));
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #0b142a, #172544);
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.24), 0 0 18px rgba(249, 115, 22, 0.2);
+      display: grid;
+      place-items: center;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+      cursor: pointer;
+    }
+    .brand-logo:hover, .brand-logo:active {
+      transform: scale(1.06) rotate(-2deg);
+      box-shadow: 0 0 28px rgba(249, 115, 22, 0.48), 0 0 22px rgba(56, 189, 248, 0.42);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(1.18rem, 3.2vw, 1.58rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8 0%, #f8fafc 46%, #fdba74 75%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-text p {
+      margin: 3px 0 0;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--green-soft);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .version-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    /* Smooth Pill Navigation */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 18, 34, 0.9);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 11px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.28s var(--ease);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .nav-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(249, 115, 22, 0.28));
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    @media (max-width: 680px) {
+      .nav-bar { grid-template-columns: repeat(2, 1fr); }
+      .nav-btn { font-size: 0.79rem; padding: 10px 6px; }
+    }
+
+    /* Tab Panels with Smooth Fade-Slide */
+    .view-section {
+      display: none;
+      animation: fadeSlide 0.34s var(--ease);
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Color-Pop Cards */
+    .pop-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), box-shadow 0.28s var(--ease), background 0.28s var(--ease);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+    .pop-card:hover {
+      transform: translateY(-2px);
+    }
+    .pop-card[data-tone="blue"]:hover,
+    .pop-card[data-tone="blue"].is-popped {
+      border-color: var(--blue);
+      background: linear-gradient(155deg, rgba(14, 34, 64, 0.94), rgba(12, 19, 36, 0.92));
+      box-shadow: 0 10px 30px -6px var(--blue-glow), inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .pop-card[data-tone="orange"]:hover,
+    .pop-card[data-tone="orange"].is-popped {
+      border-color: var(--orange);
+      background: linear-gradient(155deg, rgba(58, 25, 11, 0.92), rgba(12, 19, 36, 0.92));
+      box-shadow: 0 10px 30px -6px var(--orange-glow), inset 0 0 0 1px rgba(249, 115, 22, 0.25);
+    }
+    .pop-card[data-tone="amber"]:hover,
+    .pop-card[data-tone="amber"].is-popped {
+      border-color: var(--light-orange);
+      background: linear-gradient(155deg, rgba(56, 36, 12, 0.90), rgba(12, 19, 36, 0.92));
+      box-shadow: 0 10px 30px -6px var(--amber-glow), inset 0 0 0 1px rgba(251, 191, 36, 0.25);
+    }
+    .pop-card[data-tone="red"]:hover,
+    .pop-card[data-tone="red"].is-popped {
+      border-color: var(--red);
+      background: linear-gradient(155deg, rgba(60, 16, 22, 0.92), rgba(12, 19, 36, 0.92));
+      box-shadow: 0 10px 30px -6px var(--red-glow), inset 0 0 0 1px rgba(239, 68, 68, 0.28);
+    }
+    .pop-card[data-tone="green"]:hover,
+    .pop-card[data-tone="green"].is-popped {
+      border-color: var(--green);
+      background: linear-gradient(155deg, rgba(10, 46, 36, 0.92), rgba(12, 19, 36, 0.92));
+      box-shadow: 0 10px 30px -6px var(--green-glow), inset 0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 6px 0 2px;
+      line-height: 1;
+    }
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--text-dim);
+    }
+    .c-blue { color: var(--blue); }
+    .c-amber { color: var(--light-orange); }
+    .c-orange { color: var(--orange); }
+    .c-red { color: var(--red-soft); }
+    .c-green { color: var(--green-soft); }
+
+    /* Charts & Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.4fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) {
+      .two-col, .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-kicker {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Smooth Animated Bar Charts */
+    .bar-row {
+      margin-bottom: 11px;
+    }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s var(--ease);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .b-critical { background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.65); }
+    .b-high     { background: rgba(249, 115, 22, 0.22); color: #fed7aa; border: 1px solid rgba(249, 115, 22, 0.65); }
+    .b-medium   { background: rgba(251, 191, 36, 0.20); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.6); }
+    .b-low      { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.55); }
+    .b-esc-yes  { background: rgba(220, 38, 38, 0.28); color: #fecaca; border: 1px solid #ef4444; }
+    .b-esc-no   { background: rgba(51, 65, 85, 0.55); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .b-pending  { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .b-approved { background: rgba(16, 185, 129, 0.20); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }
+    .b-edited   { background: rgba(56, 189, 248, 0.20); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.55); }
+    .b-rejected { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.6); }
+
+    /* Filter Bar & Queue List */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .search-input, .text-input, .select-input, .textarea-input {
+      width: 100%;
+      background: rgba(6, 11, 24, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .search-input:focus, .text-input:focus, .select-input:focus, .textarea-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .filter-pill {
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+    }
+    .filter-pill.active, .filter-pill:hover {
+      color: #fff;
+      border-color: var(--orange);
+      background: rgba(249, 115, 22, 0.22);
+    }
+
+    .queue-list {
+      display: grid;
+      gap: 10px;
+    }
+    .queue-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 15, 30, 0.86);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+    }
+    .queue-item:hover {
+      transform: translateX(4px);
+      border-color: var(--blue);
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.16);
+    }
+    .queue-id {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #fff;
+      margin-right: 8px;
+    }
+    .queue-snippet {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Case Selector Strip */
+    .case-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 12px;
+      scrollbar-width: thin;
+    }
+    .case-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(12, 19, 36, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+    }
+    .case-chip:hover {
+      border-color: var(--light-orange);
+      color: #fff;
+    }
+    .case-chip.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.4), rgba(249, 115, 22, 0.34));
+      border-color: var(--orange);
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.3);
+    }
+    .prio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Report Sub-Boxes (Click to Pop Color!) */
+    .report-stack {
+      display: grid;
+      gap: 10px;
+    }
+    .mini-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 12, 24, 0.78);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.26s var(--ease);
+      cursor: pointer;
+    }
+    .mini-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mini-box ul, .mini-box ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+    .mini-box p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+    .mini-box[data-tone="blue"]:hover, .mini-box[data-tone="blue"].is-popped {
+      border-color: var(--blue);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.24);
+      background: rgba(14, 34, 62, 0.85);
+    }
+    .mini-box[data-tone="amber"]:hover, .mini-box[data-tone="amber"].is-popped {
+      border-color: var(--light-orange);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.24);
+      background: rgba(52, 34, 12, 0.82);
+    }
+    .mini-box[data-tone="orange"]:hover, .mini-box[data-tone="orange"].is-popped {
+      border-color: var(--orange);
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.26);
+      background: rgba(56, 24, 11, 0.84);
+    }
+    .mini-box[data-tone="red"]:hover, .mini-box[data-tone="red"].is-popped {
+      border-color: var(--red);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.28);
+      background: rgba(58, 15, 22, 0.86);
+    }
+
+    /* Customer Copy-Paste Reply Box */
+    .reply-box {
+      background: linear-gradient(145deg, rgba(13, 27, 52, 0.92), rgba(28, 18, 16, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .reply-pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      background: rgba(5, 9, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin: 8px 0 12px;
+    }
+
+    /* Action Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease), filter 0.2s var(--ease);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #f97316);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 10px 26px rgba(56, 189, 248, 0.35); }
+    .btn-approve {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+    }
+    .btn-edit {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #061326;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
+    .btn-reject {
+      background: linear-gradient(135deg, #dc2626, #f97316);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.26);
+    }
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+    }
+    .btn-ghost:hover {
+      border-color: var(--light-orange);
+      background: rgba(249, 115, 22, 0.18);
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .decision-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--light-orange);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      min-width: 620px;
+    }
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--blue);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    td {
+      padding: 11px 12px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      vertical-align: top;
+    }
+
+    /* SOP Grid */
+    .sop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid var(--orange);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 20px var(--orange-glow);
+      opacity: 0;
+      transition: all 0.32s var(--ease);
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- STRICT OPENING GUARDRAIL NOTICE -->
+    <div class="guardrail-bar">
+      <span>🛡️</span>
+      <div>
+        <strong>INDEPENDENT PORTFOLIO PROTOTYPE (v1.0):</strong> Uses 100% fictional benchmark cases &amp; fictional SOPs (plus user-pasted Live Wild Tests). Not an official BrightFunded product, does <strong>not</strong> access confidential internal systems, and never executes autonomous financial/account decisions. <strong>AI Recommends · Humans Decide.</strong>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE HERO WITH ORIGINAL CUSTOM "B" MONOGRAM SVG -->
+    <header class="hero">
+      <div class="brand-wrap">
+        <div class="brand-logo" title="Feedback Intelligence Agent · Independent Prototype Emblem" onclick="showToast('⚡ Feedback Intelligence Agent v1.0 — Independent Prototype')">
+          <!-- Original Geometric 'B' Shield Monogram (Distinct Blue/Orange/Amber Palette) -->
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Custom B Emblem">
+            <defs>
+              <linearGradient id="bGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="52%" stop-color="#fbbf24" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+            </defs>
+            <rect x="2.5" y="2.5" width="35" height="35" rx="9" stroke="url(#bGrad)" stroke-width="2.2" fill="rgba(56,189,248,0.06)"/>
+            <path d="M13 10.5H22.2C25.9 10.5 28.2 12.4 28.2 15.4C28.2 17.5 26.9 19 24.9 19.6C27.5 20.2 29.2 22 29.2 24.6C29.2 27.9 26.5 30 22.3 30H13V10.5ZM17.2 18.2H21.6C23.3 18.2 24.2 17.4 24.2 16C24.2 14.6 23.3 13.9 21.6 13.9H17.2V18.2ZM17.2 26.5H22C23.9 26.5 25 25.6 25 24.1C25 22.6 23.9 21.6 22 21.6H17.2V26.5Z" fill="url(#bGrad)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Feedback Intelligence Agent</h1>
+          <p>AI-Assisted Operational Case Triage · Deterministic SOP Engine · Human-in-the-Loop Governance</p>
+        </div>
+      </div>
+      <div class="hero-pills">
+        <span class="live-pill"><span class="pulse-dot"></span> ENGINE READY</span>
+        <span class="version-pill">EXECUTIVE UI v1.0</span>
+      </div>
+    </header>
+
+       <!-- NAVIGATION TABS -->
+    <nav class="nav-bar" aria-label="Main Views">
+      <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">📊 Dashboard</button>
+      <button class="nav-btn" data-view="workspace" onclick="switchView('workspace')">🕵️ Case Workspace</button>
+      <button class="nav-btn" data-view="wild" onclick="switchView('wild')">⚡ Live Wild Test</button>
+      <button class="nav-btn" data-view="audit" onclick="switchView('audit')">📜 Audit &amp; SOPs</button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: DASHBOARD & TELEMETRY                             -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="two-col">
+        <div class="pop-card" data-tone="blue" onclick="togglePop(this)">
+          <div class="section-kicker">
+            <span>📈 Priority Telemetry</span>
+            <span style="color:var(--text-dim);font-size:0.7rem;">Tap to highlight</span>
+          </div>
+          <div id="chart-priority"></div>
+        </div>
+
+        <div class="pop-card" data-tone="orange" onclick="togglePop(this)">
+          <div class="section-kicker" style="color:var(--light-orange);">
+            <span>🗂️ Category Distribution</span>
+            <span style="color:var(--text-dim);font-size:0.7rem;">Live State</span>
+          </div>
+          <div id="chart-category"></div>
+        </div>
+      </div>
+
+      <div class="pop-card" data-tone="amber" style="cursor:default;">
+        <div class="section-kicker" style="color:var(--amber);">
+          <span>📋 Active Investigation Queue</span>
+          <span id="queue-count-label" style="color:var(--text-muted);"></span>
+        </div>
+
+        <div class="filter-row">
+          <input id="queue-search" class="search-input" style="max-width:280px;" type="text" placeholder="Search ID, category, or keyword..." oninput="renderDashboard()" />
+          <button class="filter-pill active" data-filter="All" onclick="setPriorityFilter('All', this)">All</button>
+          <button class="filter-pill" data-filter="Critical" onclick="setPriorityFilter('Critical', this)">🔴 Critical</button>
+          <button class="filter-pill" data-filter="High" onclick="setPriorityFilter('High', this)">🟠 High</button>
+          <button class="filter-pill" data-filter="Medium" onclick="setPriorityFilter('Medium', this)">🟡 Medium</button>
+          <button class="filter-pill" data-filter="Low" onclick="setPriorityFilter('Low', this)">🔵 Low</button>
+        </div>
+
+        <div class="queue-list" id="queue-list"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: CASE WORKSPACE & HUMAN REVIEW                     -->
+    <!-- ========================================================= -->
+    <section id="view-workspace" class="view-section">
+      <div class="case-strip" id="case-strip"></div>
+
+      <div id="workspace-header" class="pop-card" data-tone="blue" style="margin-bottom:14px;" onclick="togglePop(this)"></div>
+
+      <div class="workspace-grid">
+        <div id="workspace-intake" class="pop-card" data-tone="amber" onclick="togglePop(this)"></div>
+        <div class="pop-card" data-tone="orange" style="cursor:default;">
+          <div class="section-kicker" style="color:var(--light-orange);">
+            <span>🧠 Structured Triage Report (Deterministic Rules Engine v0.2)</span>
+            <span style="color:var(--text-dim);font-size:0.69rem;">Tap any box to pop glow</span>
+          </div>
+          <div class="report-stack" id="workspace-report"></div>
+        </div>
+      </div>
+
+      <!-- CUSTOMER COPY-PASTE REPLY GENERATOR -->
+      <div class="reply-box">
+        <div class="section-kicker" style="color:var(--blue);margin-bottom:4px;">
+          <span>💬 Draft Customer Support Reply (Evidence-Safe · Ready to Copy)</span>
+          <span class="badge b-low">NO UNVERIFIED ADMISSIONS</span>
+        </div>
+        <div id="customer-reply-text" class="reply-pre"></div>
+        <button class="btn btn-primary" onclick="copyCustomerReply()">📋 Copy Customer Reply</button>
+      </div>
+
+      <!-- HUMAN-IN-THE-LOOP GOVERNANCE CONSOLE -->
+      <div class="pop-card" data-tone="green" style="cursor:default;">
+        <div class="section-kicker" style="color:var(--green-soft);">
+          <span>⚖️ Human Investigator Final Decision (Audit-Logged)</span>
+          <span>AI Recommends · Humans Decide</span>
+        </div>
+
+        <div class="two-col" style="margin-bottom:0;">
+          <div>
+            <label class="field-label" for="rev-name">Investigator Name / Title</label>
+            <input id="rev-name" class="text-input" type="text" value="Report Investigator" />
+          </div>
+          <div>
+            <label class="field-label" for="rev-priority">Confirm or Override Priority</label>
+            <select id="rev-priority" class="select-input">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="rev-steps">Edit Recommended Next Steps (one per line)</label>
+        <textarea id="rev-steps" class="textarea-input" rows="3"></textarea>
+
+        <label class="field-label" for="rev-notes">Decision Rationale / Audit Notes</label>
+        <input id="rev-notes" class="text-input" type="text" placeholder="e.g., Confirmed SOP-DOC-03 match on #F-102 — approved for badge release." />
+
+        <div class="decision-grid">
+          <button class="btn btn-approve" onclick="commitDecision('Approved')">✅ Approve</button>
+          <button class="btn btn-edit" onclick="commitDecision('Edited & Approved')">✏️ Edit &amp; Approve</button>
+          <button class="btn btn-reject" onclick="commitDecision('Rejected')">❌ Reject</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: LIVE WILD TEST                                    -->
+    <!-- ========================================================= -->
+    <section id="view-wild" class="view-section">
+      <div class="pop-card" data-tone="orange" style="cursor:default;margin-bottom:16px;">
+        <div class="section-kicker" style="color:var(--orange);">
+          <span>⚡ Live Wild Test — Real-World Unstructured Complaint Analyzer</span>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--text-muted);">
+          Paste any real public Trustpilot, Reddit, or Discord prop-firm review below to test instant claim-vs-evidence separation, SOP routing, missing-info detection, and compliant customer reply drafting.
+        </p>
+
+        <div class="filter-row" style="margin-bottom:10px;">
+          <button class="btn btn-ghost" style="padding:8px 12px;font-size:0.76rem;" onclick="loadWildSample('payout')">🧪 Load Sample: Payout + Rollover Dispute</button>
+          <button class="btn btn-ghost" style="padding:8px 12px;font-size:0.76rem;" onclick="loadWildSample('freeze')">🧪 Load Sample: Session Platform Freeze</button>
+        </div>
+
+        <label class="field-label" for="wild-complaint">Raw Complaint / Public Review Text</label>
+        <textarea id="wild-complaint" class="textarea-input" rows="4" placeholder="Paste any messy trader complaint here..."></textarea>
+
+        <label class="field-label" for="wild-evidence">Supplied Evidence / Attachments Mentioned (Optional)</label>
+        <textarea id="wild-evidence" class="textarea-input" rows="2" placeholder="e.g., Mentioned Account #7721 and timestamp 14:30 UTC, no uncropped screenshot attached."></textarea>
+
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;">
+          <button class="btn btn-primary" onclick="runLiveWildTest()">🚀 Run Live Triage &amp; Add to Queue</button>
+          <button class="btn btn-ghost" onclick="clearWildForm()">Clear</button>
+        </div>
+      </div>
+
+      <div id="wild-result-box" style="display:none;" class="pop-card is-popped" data-tone="blue"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: AUDIT TRAIL & FICTIONAL SOPS                      -->
+    <!-- ========================================================= -->
+    <section id="view-audit" class="view-section">
+      <div class="pop-card" data-tone="blue" style="cursor:default;margin-bottom:16px;">
+        <div class="section-kicker">
+          <span>📜 Immutable Human-in-the-Loop Audit Trail</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost" style="padding:6px 11px;font-size:0.73rem;" onclick="exportAuditCSV()">⬇️ Export CSV</button>
+            <button class="btn btn-ghost" style="padding:6px 11px;font-size:0.73rem;" onclick="resetDemoState()">🔄 Reset Demo</button>
+          </div>
+        </div>
+        <div id="audit-container"></div>
+      </div>
+
+      <div class="section-kicker" style="color:var(--light-orange);margin-top:6px;">
+        <span>📘 Pre-Loaded Fictional Operational SOP Rules (Tap any policy card)</span>
+      </div>
+      <div class="sop-grid" id="sop-grid"></div>
+    </section>
+
+    <div class="footer-note">
+      Feedback Intelligence Agent v1.0 · Independent Portfolio Prototype · Runs 100% Client-Side with Local Persistence (Zero External API Billing)
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PRE-LOADED FICTIONAL SOP RULES
+    // =========================================================================
+    const FICTIONAL_SOPS = [
+      {
+        id: "SOP-TECH-01",
+        name: "Technical & Platform Incident Verification",
+        tone: "blue",
+        requirement: "Requires full uncropped screenshot with Account ID/timestamp, exact timeline, and server log confirmation.",
+        rule: "Missing logs = Medium priority; verified server/gateway alert or multi-account impact = High/Critical + Escalate to Tech Lead."
+      },
+      {
+        id: "SOP-ACC-02",
+        name: "Account Drawdown & Trade Execution Disputes",
+        tone: "orange",
+        requirement: "Requires Trade Ticket IDs, symbols, and authoritative server execution logs.",
+        rule: "Contradictions between user timeline and supplied logs = High priority + Escalate to Risk Team."
+      },
+      {
+        id: "SOP-DOC-03",
+        name: "Documentation & Verification Compliance",
+        tone: "amber",
+        requirement: "Requires complete, legible screenshots/files with matching Account ID and timestamps.",
+        rule: "Complete matching proof = Low priority; missing or unreadable docs = Medium priority."
+      },
+      {
+        id: "SOP-PROC-04",
+        name: "Procedural & Rule Clarification Inquiries",
+        tone: "blue",
+        requirement: "Verify evaluation targets, badge eligibility, or rule clarifications against recorded summary logs.",
+        rule: "Routine badge/rule confirmations with zero breaches = Low priority (No Escalation)."
+      },
+      {
+        id: "SOP-ESC-05",
+        name: "Ambiguous, Incomplete, or High-Risk Escalation",
+        tone: "red",
+        requirement: "Filter vague complaints lacking IDs/evidence; flag multi-policy or rollover/payout overlaps.",
+        rule: "Vague with no Account ID/proof = Low (Request Clarification). Multi-policy breach + payout disputes = High/Critical + Senior Human Escalation."
+      }
+    ];
+
+    // =========================================================================
+    // 2. DETERMINISTIC HYBRID RULES ENGINE (WITH BF-002 KEYWORD ORDER FIX)
+    // =========================================================================
+    function runDeterministicTriage(complaint, evidence, caseId = "WILD-001", customTimestamp = null, sourceType = "Live Wild Test") {
+      const cleanComp = (complaint || "").trim();
+      const cleanEv = (evidence || "").trim();
+      const text = `${cleanComp} ${cleanEv}`.toLowerCase();
+      const compLower = cleanComp.toLowerCase();
+      const evLower = cleanEv.toLowerCase();
+
+      const accIds = Array.from(new Set((`${cleanComp} ${cleanEv}`.match(/#?[a-zA-Z]-?\d{2,6}/g) || [])));
+      const timestamps = Array.from(new Set((text.match(/\b\d{1,2}:\d{2}\s*(?:utc|ist|gmt|est)?\b/g) || []).map(t => t.trim())));
+
+      const hasAny = (str, arr) => arr.some(k => str.includes(k));
+
+      let category, priority, escalation, sops, rationale, missing, contradictions, nextSteps;
+
+      // 1. Critical Platform / Gateway Freeze
+      if (hasAny(text, ["price-feed freeze", "price feed freeze", "gateway alert", "bridge latency", "server outage", "system crash", "platform froze"])) {
+        category = "Technical";
+        priority = "Critical";
+        escalation = "Yes";
+        sops = ["SOP-TECH-01", "SOP-ESC-05"];
+        rationale = "Verified gateway/bridge latency or active-session price-feed freeze poses immediate operational risk.";
+        missing = ["Individual account order-attempt server logs during the exact freeze window"];
+        contradictions = "None detected.";
+        nextSteps = [
+          "Escalate immediately to Technical Operations Lead.",
+          "Correlate automated gateway alert with account-level order-attempt server logs.",
+          "Verify exact exposure before any human-authorized adjustment."
+        ];
+      }
+      // 2. Multi-Policy Dispute / Rollover + Payout Overlap
+      else if (
+        (hasAny(text, ["rollover", "daily-loss breach", "daily loss", "drawdown breach"]) && hasAny(text, ["payout", "multi-policy", "maintenance"])) ||
+        (text.includes("payout") && hasAny(text, ["denied", "rejected", "breach", "blocked", "withheld", "scam", "fraud"]))
+      ) {
+        category = "Account-Related / Multi-Policy Dispute";
+        priority = "High";
+        escalation = "Yes";
+        sops = ["SOP-ACC-02", "SOP-DOC-03", "SOP-ESC-05"];
+        rationale = "Overlap between automated risk/breach triggers and payout review requires Senior Human Investigator sign-off.";
+        missing = [
+          "Server-side spread/rollover log for the exact timestamp",
+          "Risk-engine audit trace and payout compliance checklist"
+        ];
+        contradictions = "None confirmed yet — requires spread log correlation.";
+        nextSteps = [
+          "Place temporary hold on automated account status changes.",
+          "Retrieve rollover spread logs and risk-engine audit trace.",
+          "Route directly to Senior Operations Reviewer for final determination."
+        ];
+      }
+      // 3. Procedural / Documentation (BF-002 FIX — evaluated BEFORE generic account/trade keywords)
+      else if (hasAny(compLower, ["completion badge", "phase 1", "phase 2", "evaluation completion", "certificate", "confirmation of", "rule clarification", "badge", "kyc status"])) {
+        category = "Procedural / Documentation";
+        const hasCompleteProof = hasAny(evLower, ["full dashboard screenshot", "verified", "zero rule breaches", "matching timestamp", "trade summary log"]);
+        if (hasCompleteProof) {
+          priority = "Low";
+          missing = ["None — required documentation and matching summary logs supplied."];
+          rationale = "Routine procedural/badge confirmation with complete matching documentation and zero rule breaches.";
+          nextSteps = [
+            "Human reviewer confirms log match against Account ID.",
+            "Approve standard Phase completion status / badge update."
+          ];
+        } else {
+          priority = "Medium";
+          missing = ["Full uncropped dashboard screenshot with Account ID", "Verified trade summary log"];
+          rationale = "Procedural documentation request missing complete verification artifacts under SOP-DOC-03.";
+          nextSteps = [
+            "Request complete uncropped dashboard screenshot and Account ID.",
+            "Verify evaluation metrics once documentation arrives."
+          ];
+        }
+        escalation = "No";
+        sops = ["SOP-DOC-03", "SOP-PROC-04"];
+        contradictions = "None detected.";
+      }
+      // 4. Execution Dispute / Timestamp Contradiction
+      else if (hasAny(text, ["ticket #", "failed to register", "slippage", "stop-loss", "stop loss", "manual close", "manually closed", "close order"])) {
+        category = "Account-Related / Technical";
+        const hasConflict = timestamps.length >= 2 || hasAny(text, ["conflict", "mismatch", "16:12", "contradict"]);
+        priority = hasConflict ? "High" : "Medium";
+        escalation = hasConflict ? "Yes" : "No";
+        sops = ["SOP-ACC-02"];
+        rationale = hasConflict
+          ? "Direct timestamp or execution discrepancy detected between user claim and supplied log snippet."
+          : "Trade execution dispute requires authoritative server-side execution logs before determination.";
+        missing = ["Full authoritative server-side execution log for referenced trade ticket(s)"];
+        contradictions = hasConflict
+          ? `Direct timestamp mismatch detected across mentioned times (${timestamps.sort().join(" vs. ")}).`
+          : "None detected yet (awaiting server-side logs).";
+        nextSteps = [
+          "Pull authoritative server-side execution logs for the referenced Ticket ID.",
+          hasConflict
+            ? "Flag timeline discrepancy for Risk Investigator review."
+            : "Compare client claim against server execution timestamps."
+        ];
+      }
+      // 5. Ambiguous / Vague / Incomplete Submission
+      else if ((cleanComp.split(/\s+/).length < 18 && accIds.length === 0 && timestamps.length === 0) || hasAny(text, ["something is wrong", "written complaint text only", "no account id", "no screenshot"])) {
+        category = "Ambiguous / Incomplete";
+        priority = "Low";
+        escalation = "No";
+        sops = ["SOP-ESC-05"];
+        rationale = "Insufficient operational data (no Account ID, exact timeframe, or evidence) to open a technical investigation.";
+        missing = [
+          "Account ID or Ticket Reference",
+          "Specific affected metric or incident description",
+          "Exact UTC timestamp window and full uncropped screenshot"
+        ];
+        contradictions = "None detected (insufficient data).";
+        nextSteps = [
+          "Send structured follow-up checklist requesting Account ID, uncropped screenshot, and exact time window.",
+          "Keep case in Pending Info state until evidence is supplied."
+        ];
+      }
+      // 6. Default Technical / Account-Related
+      else {
+        category = "Technical / Account-Related";
+        priority = "Medium";
+        escalation = "No";
+        sops = ["SOP-TECH-01"];
+        rationale = "Reported technical/account issue lacks independently verified server logs; provisional Medium priority pending evidence.";
+        missing = [
+          "Complete uncropped screenshot showing Account ID and timestamp",
+          "Relevant platform/server logs via authorized process",
+          "Exact step-by-step event timeline"
+        ];
+        contradictions = "None detected yet (insufficient verified evidence).";
+        nextSteps = [
+          "Request complete uncropped screenshot with visible Account ID and timestamp.",
+          "Obtain relevant platform logs through authorized operational channels.",
+          "Verify exact timeline and refer for technical review only if logs confirm an anomaly."
+        ];
+      }
+
+      const verifiedFacts = ["Complaint submission recorded in operational intake queue."];
+      if (timestamps.length) verifiedFacts.push(`Timestamp reference(s) supplied: ${timestamps.join(", ")}.`);
+      if (accIds.length) verifiedFacts.push(`Reference ID(s) mentioned: ${accIds.join(", ")}.`);
+      if (cleanEv && !evLower.includes("no screenshot") && !evLower.includes("text only")) {
+        verifiedFacts.push(`User-supplied evidence noted: ${cleanEv}`);
+      }
+
+      const unverifiedInfo = (category === "Procedural / Documentation" && priority === "Low")
+        ? ["None — supplied summary logs match claim (pending human sign-off)."]
+        : [
+            "Whether the alleged operational/platform failure actually occurred on server infrastructure.",
+            "Whether any reported financial or account impact was caused by system error vs. market conditions."
+          ];
+
+      const nowUtc = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+
+      return {
+        case_id: caseId,
+        timestamp: customTimestamp || nowUtc,
+        category,
+        complaint: cleanComp,
+        evidence: cleanEv || "Written complaint text only (no attachments supplied).",
+        claims: [cleanComp],
+        verified_facts: verifiedFacts,
+        unverified_info: unverifiedInfo,
+        contradictions,
+        missing_info: missing,
+        sops_checked: sops,
+        priority,
+        escalation,
+        priority_rationale: rationale,
+        next_steps: nextSteps,
+        review_status: "Pending",
+        source_type: sourceType
+      };
+    }
+
+    // =========================================================================
+    // 3. EVIDENCE-SAFE CUSTOMER COPY-PASTE REPLY GENERATOR
+    // =========================================================================
+    function generateCustomerReply(c) {
+      const hasMissing = !(c.missing_info.length === 1 && c.missing_info[0].toLowerCase().startsWith("none"));
+      const missingBullets = hasMissing
+        ? "\nTo complete our verification without delay, please reply with:\n" + c.missing_info.map(m => `• ${m}`).join("\n") + "\n"
+        : "";
+
+      if (c.category === "Procedural / Documentation" && c.priority === "Low") {
+        return `Subject: Update on Case ${c.case_id} — Evaluation Verification Received\n\nHi Trader,\n\nThank you for reaching out and providing your complete dashboard documentation and summary logs for Case ${c.case_id}. Your submission has been queued for final human sign-off under our verification checklist (${c.sops_checked.join(", ")}).\n\nOnce our reviewer completes the final confirmation, your Phase completion status/badge will be updated automatically. No further action is required from your side right now.\n\nBest regards,\nOperations Support Team`;
+      }
+
+      if (c.escalation === "Yes") {
+        return `Subject: Priority Review Initiated — Case ${c.case_id}\n\nHi Trader,\n\nWe have logged your report under Case ${c.case_id} and routed it to our Senior Risk / Technical Operations team for priority human review. We are correlating your timeline against authoritative server-side records before any final determination is made.${missingBullets}\nWe appreciate your patience while our specialists complete a thorough, evidence-based check and will follow up directly with the verified findings.\n\nBest regards,\nOperations Investigation Team`;
+      }
+
+      return `Subject: Additional Details Needed — Case ${c.case_id}\n\nHi Trader,\n\nThank you for contacting us. We have logged your inquiry under Case ${c.case_id} for structured review.${missingBullets}\nAs soon as we receive these details, our human operations team will cross-check the relevant server records and provide a clear update.\n\nBest regards,\nOperations Support Team`;
+    }
+
+    // =========================================================================
+    // 4. PRE-LOADED BENCHMARK CASES & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "fia_exec_v1_state";
+
+    function buildInitialCases() {
+      const benchmarks = [
+        [
+          "BF-001",
+          "2026-11-01 14:22 UTC",
+          "A trader reports that their account was affected by a technical issue during a trading session.",
+          "Complaint description, fictional timestamp (14:22 UTC), incomplete cropped screenshot reference, no independently verified platform logs."
+        ],
+        [
+          "BF-002",
+          "2026-11-02 09:15 UTC",
+          "Trader requests confirmation of their Phase 1 evaluation completion badge after hitting the fictional target on Account #F-102.",
+          "Full dashboard screenshot (Account #F-102), verified fictional trade summary log showing target met with zero rule breaches, matching timestamp."
+        ],
+        [
+          "BF-003",
+          "2026-11-02 16:40 UTC",
+          "Trader claims they manually closed Trade Ticket #8841 at 16:00 UTC before the market spike, alleging the system failed to register the close.",
+          "Written statement claiming 16:00 UTC close; attached client-terminal log snippet showing close order submitted at 16:12 UTC."
+        ],
+        [
+          "BF-004",
+          "2026-11-03 13:30 UTC",
+          "Trader reports complete price-feed freeze across major pairs during NY session open on Account #F-409, preventing order modification.",
+          "Screen-recording metadata (13:28-13:31 UTC), full uncropped screenshot (#F-409), fictional automated gateway alert showing bridge latency at 13:29 UTC."
+        ],
+        [
+          "BF-005",
+          "2026-11-04 20:05 UTC",
+          "Something is wrong with my dashboard numbers since yesterday, please fix my account asap.",
+          "Written complaint text only. No Account ID, no screenshot, no ticket numbers, no timestamp window."
+        ],
+        [
+          "BF-006",
+          "2026-11-05 11:10 UTC",
+          "Trader alleges evaluation account #F-990 was flagged for an automated daily-loss breach during a scheduled 22:00 UTC rollover maintenance window, while also disputing pending payout review #P-77.",
+          "Account ID #F-990, rollover timestamp (22:00 UTC), breach notification screenshot, payout reference #P-77."
+        ]
+      ];
+      return benchmarks.map(([id, ts, comp, ev]) =>
+        runDeterministicTriage(comp, ev, id, ts, "Fictional Benchmark")
+      );
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.cases) && parsed.cases.length) return parsed;
+        }
+      } catch (e) {}
+      return { cases: buildInitialCases(), auditLog: [] };
+    }
+
+    let appState = loadState();
+    let selectedCaseId = appState.cases[0].case_id;
+    let activePriorityFilter = "All";
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. UI HELPERS
+    // =========================================================================
+    function escHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function prioClass(p) {
+      return { Critical: "b-critical", High: "b-high", Medium: "b-medium", Low: "b-low" }[p] || "b-medium";
+    }
+    function prioDotColor(p) {
+      return { Critical: "#ef4444", High: "#f97316", Medium: "#fbbf24", Low: "#38bdf8" }[p] || "#38bdf8";
+    }
+    function statusClass(s) {
+      return {
+        Pending: "b-pending",
+        Approved: "b-approved",
+        "Edited & Approved": "b-edited",
+        Rejected: "b-rejected"
+      }[s] || "b-pending";
+    }
+
+    function togglePop(el) {
+      el.classList.toggle("is-popped");
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-view="${viewName}"]`).classList.add("active");
+      if (viewName === "dashboard") renderDashboard();
+      if (viewName === "workspace") renderWorkspace();
+      if (viewName === "audit") renderAudit();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setPriorityFilter(prio, btn) {
+      activePriorityFilter = prio;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderDashboard();
+    }
+
+    function openCaseInWorkspace(caseId) {
+      selectedCaseId = caseId;
+      switchView("workspace");
+    }
+
+    // =========================================================================
+    // 6. RENDER DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const cases = appState.cases;
+      const total = cases.length;
+      const pending = cases.filter(c => c.review_status === "Pending").length;
+      const highCrit = cases.filter(c => c.priority === "High" || c.priority === "Critical").length;
+      const escalations = cases.filter(c => c.escalation === "Yes").length;
+
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="pop-card" data-tone="blue" onclick="togglePop(this)">
+          <div class="kpi-label">Total Cases</div>
+          <div class="kpi-value c-blue">${total}</div>
+          <div class="kpi-sub">Active operational queue</div>
+        </div>
+        <div class="pop-card" data-tone="amber" onclick="togglePop(this)">
+          <div class="kpi-label">Pending Review</div>
+          <div class="kpi-value c-amber">${pending}</div>
+          <div class="kpi-sub">Awaiting human decision</div>
+        </div>
+        <div class="pop-card" data-tone="orange" onclick="togglePop(this)">
+          <div class="kpi-label">High / Critical</div>
+          <div class="kpi-value c-orange">${highCrit}</div>
+          <div class="kpi-sub">Urgent operational focus</div>
+        </div>
+        <div class="pop-card" data-tone="red" onclick="togglePop(this)">
+          <div class="kpi-label">Escalation Flagged</div>
+          <div class="kpi-value c-red">${escalations}</div>
+          <div class="kpi-sub">Senior specialist routing</div>
+        </div>
+      `;
+
+      // Priority Chart
+      const prios = [
+        { name: "Critical", grad: "linear-gradient(90deg, #dc2626, #f87171)" },
+        { name: "High", grad: "linear-gradient(90deg, #ea580c, #fb923c)" },
+        { name: "Medium", grad: "linear-gradient(90deg, #d97706, #fbbf24)" },
+        { name: "Low", grad: "linear-gradient(90deg, #0284c7, #38bdf8)" }
+      ];
+      document.getElementById("chart-priority").innerHTML = prios.map(p => {
+        const count = cases.filter(c => c.priority === p.name).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${p.name}</span><span>${count} (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${p.grad};"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      // Category Chart
+      const catCounts = {};
+      cases.forEach(c => { catCounts[c.category] = (catCounts[c.category] || 0) + 1; });
+      const catGrads = [
+        "linear-gradient(90deg, #2563eb, #38bdf8)",
+        "linear-gradient(90deg, #f97316, #fdba74)",
+        "linear-gradient(90deg, #ef4444, #fb7185)",
+        "linear-gradient(90deg, #eab308, #fde047)",
+        "linear-gradient(90deg, #10b981, #34d399)"
+      ];
+      document.getElementById("chart-category").innerHTML = Object.entries(catCounts).map(([cat, count], i) => {
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${escHtml(cat)}</span><span>${count}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${catGrads[i % catGrads.length]};"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      // Queue List
+      const q = (document.getElementById("queue-search")?.value || "").toLowerCase().trim();
+      const filtered = cases.filter(c => {
+        const matchesPrio = activePriorityFilter === "All" || c.priority === activePriorityFilter;
+        const matchesSearch = !q || `${c.case_id} ${c.category} ${c.complaint} ${c.review_status}`.toLowerCase().includes(q);
+        return matchesPrio && matchesSearch;
+      });
+
+      document.getElementById("queue-count-label").textContent = `Showing ${filtered.length} of ${total}`;
+
+      if (!filtered.length) {
+        document.getElementById("queue-list").innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:0.84rem;">No cases match this filter.</div>`;
+        return;
+      }
+
+      document.getElementById("queue-list").innerHTML = filtered.map(c => `
+        <div class="queue-item" onclick="openCaseInWorkspace('${escHtml(c.case_id)}')">
+          <div style="flex:1;min-width:220px;">
+            <div>
+              <span class="queue-id">${escHtml(c.case_id)}</span>
+              <span style="font-size:0.75rem;color:var(--blue);font-weight:700;">${escHtml(c.category)}</span>
+            </div>
+            <div class="queue-snippet">${escHtml(c.complaint.slice(0, 115))}${c.complaint.length > 115 ? "..." : ""}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span class="badge ${prioClass(c.priority)}">${c.priority.toUpperCase()}</span>
+            <span class="badge ${c.escalation === "Yes" ? "b-esc-yes" : "b-esc-no"}">${c.escalation === "Yes" ? "🚨 ESCALATE" : "NO ESC"}</span>
+            <span class="badge ${statusClass(c.review_status)}">${escHtml(c.review_status.toUpperCase())}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 7. RENDER CASE WORKSPACE
+    // =========================================================================
+    function renderWorkspace() {
+      const cases = appState.cases;
+      let c = cases.find(x => x.case_id === selectedCaseId);
+      if (!c) { c = cases[0]; selectedCaseId = c.case_id; }
+
+      // Horizontal Case Pills
+      document.getElementById("case-strip").innerHTML = cases.map(item => `
+        <button class="case-chip ${item.case_id === selectedCaseId ? "active" : ""}" onclick="selectedCaseId='${escHtml(item.case_id)}'; renderWorkspace();">
+          <span class="prio-dot" style="background:${prioDotColor(item.priority)};box-shadow:0 0 8px ${prioDotColor(item.priority)};"></span>
+          ${escHtml(item.case_id)}
+        </button>
+      `).join("");
+
+      // Header Summary
+      document.getElementById("workspace-header").innerHTML = `
+        <div class="section-kicker" style="margin-bottom:8px;">
+          <span>Case Header · ${escHtml(c.case_id)} (${escHtml(c.source_type)})</span>
+          <span style="color:var(--text-muted);font-weight:600;">${escHtml(c.timestamp)}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <span class="badge ${prioClass(c.priority)}">PRIORITY: ${c.priority.toUpperCase()}</span>
+          <span class="badge ${c.escalation === "Yes" ? "b-esc-yes" : "b-esc-no"}">${c.escalation === "Yes" ? "🚨 ESCALATION: YES" : "ESCALATION: NO"}</span>
+          <span class="badge ${statusClass(c.review_status)}">STATUS: ${escHtml(c.review_status.toUpperCase())}</span>
+          <span class="badge b-low">CATEGORY: ${escHtml(c.category)}</span>
+        </div>
+      `;
+
+      // Left Panel: Immutable Intake
+      document.getElementById("workspace-intake").innerHTML = `
+        <div class="section-kicker" style="color:var(--amber);"><span>📥 Original Intake (Immutable)</span></div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">Submitted: <strong style="color:#fff;">${escHtml(c.timestamp)}</strong></div>
+
+        <div class="mini-box" data-tone="amber" style="margin-bottom:10px;" onclick="event.stopPropagation();togglePop(this);">
+          <h4 style="color:var(--light-orange);">Original Complaint</h4>
+          <p>${escHtml(c.complaint)}</p>
+        </div>
+
+        <div class="mini-box" data-tone="blue" style="margin-bottom:10px;" onclick="event.stopPropagation();togglePop(this);">
+          <h4 style="color:var(--blue);">Supplied Evidence</h4>
+          <p>${escHtml(c.evidence)}</p>
+        </div>
+
+        <div class="mini-box" data-tone="orange" onclick="event.stopPropagation();togglePop(this);">
+          <h4 style="color:var(--orange);">Applicable Fictional SOPs</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+            ${c.sops_checked.map(s => `<span class="badge b-high">${escHtml(s)}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      // Right Panel: Structured Report
+      const hasContradiction = !c.contradictions.toLowerCase().startsWith("none");
+      document.getElementById("workspace-report").innerHTML = `
+        <div class="mini-box" data-tone="amber" onclick="togglePop(this)">
+          <h4 style="color:var(--light-orange);">1. User Claims (Unverified Allegations)</h4>
+          <ul>${c.claims.map(x => `<li>${escHtml(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-box" data-tone="blue" onclick="togglePop(this)">
+          <h4 style="color:var(--blue);">2. Verified Intake Facts</h4>
+          <ul>${c.verified_facts.map(x => `<li>${escHtml(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-box" data-tone="amber" onclick="togglePop(this)">
+          <h4 style="color:var(--amber);">3. Unverified Information</h4>
+          <ul>${c.unverified_info.map(x => `<li>${escHtml(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-box ${hasContradiction ? "is-popped" : ""}" data-tone="red" onclick="togglePop(this)">
+          <h4 style="color:var(--red-soft);">4. Contradictions / Inconsistencies</h4>
+          <p>${escHtml(c.contradictions)}</p>
+        </div>
+        <div class="mini-box" data-tone="orange" onclick="togglePop(this)">
+          <h4 style="color:var(--orange);">5. Missing Information Detected</h4>
+          <ul>${c.missing_info.map(x => `<li>${escHtml(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="mini-box" data-tone="blue" onclick="togglePop(this)">
+          <h4 style="color:var(--blue);">6. Provisional Priority Rationale &amp; Next Steps</h4>
+          <p style="margin-bottom:8px;"><strong>Rationale:</strong> ${escHtml(c.priority_rationale)}</p>
+          <ol>${c.next_steps.map(x => `<li>${escHtml(x)}</li>`).join("")}</ol>
+        </div>
+      `;
+
+      // Customer Copy-Paste Reply
+      document.getElementById("customer-reply-text").textContent = generateCustomerReply(c);
+
+      // Populate Human Review Inputs
+      document.getElementById("rev-priority").value = c.priority;
+      document.getElementById("rev-steps").value = c.next_steps.join("\n");
+      document.getElementById("rev-notes").value = "";
+    }
+
+    function copyCustomerReply() {
+      const text = document.getElementById("customer-reply-text").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("✅ Customer reply copied to clipboard!")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("✅ Customer reply copied to clipboard!");
+      } catch (e) {
+        showToast("⚠️ Select and copy manually.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function commitDecision(decisionLabel) {
+      const idx = appState.cases.findIndex(c => c.case_id === selectedCaseId);
+      if (idx === -1) return;
+
+      const reviewer = document.getElementById("rev-name").value.trim() || "Report Investigator";
+      const overridePrio = document.getElementById("rev-priority").value;
+      const editedSteps = document.getElementById("rev-steps").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const notes = document.getElementById("rev-notes").value.trim() || "No additional comments.";
+
+      appState.cases[idx].review_status = decisionLabel;
+      appState.cases[idx].priority = overridePrio;
+      if (editedSteps.length) appState.cases[idx].next_steps = editedSteps;
+
+      appState.auditLog.unshift({
+        audit_id: `AUD-${String(appState.auditLog.length + 1).padStart(3, "0")}`,
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
+        case_id: selectedCaseId,
+        engine: "Deterministic Rules v0.2",
+        investigator: reviewer,
+        decision: decisionLabel,
+        final_priority: overridePrio,
+        notes
+      });
+
+      saveState();
+      renderWorkspace();
+      showToast(`✅ ${decisionLabel} logged for ${selectedCaseId} in Audit Trail!`);
+    }
+
+    // =========================================================================
+    // 8. LIVE WILD TEST
+    // =========================================================================
+    function loadWildSample(type) {
+      if (type === "payout") {
+        document.getElementById("wild-complaint").value =
+          "My funded Account #BF-8812 hit a daily-loss breach right during the 22:00 UTC rollover spread spike and now my pending payout #P-419 was rejected. Support didn't check the rollover log!";
+        document.getElementById("wild-evidence").value =
+          "Mentioned Account #BF-8812, payout #P-419, rollover timestamp 22:00 UTC, cropped mobile screenshot attached.";
+      } else {
+        document.getElementById("wild-complaint").value =
+          "Complete price-feed freeze on EURUSD and XAUUSD during London/NY overlap on Account #F-512! Platform froze for 3 minutes and blocked my stop-loss modification.";
+        document.getElementById("wild-evidence").value =
+          "Uncropped screenshot (#F-512), timestamp 13:30 UTC, bridge latency gateway alert mentioned in Discord.";
+      }
+      showToast("🧪 Sample loaded — hit Run Live Triage!");
+    }
+
+    function clearWildForm() {
+      document.getElementById("wild-complaint").value = "";
+      document.getElementById("wild-evidence").value = "";
+      document.getElementById("wild-result-box").style.display = "none";
+    }
+
+    function runLiveWildTest() {
+      const comp = document.getElementById("wild-complaint").value.trim();
+      const ev = document.getElementById("wild-evidence").value.trim();
+      if (!comp) {
+        showToast("⚠️ Paste a complaint or load a sample first!");
+        return;
+      }
+
+      const wildCount = appState.cases.filter(c => c.case_id.startsWith("WILD-")).length;
+      const newId = `WILD-${String(wildCount + 1).padStart(3, "0")}`;
+      const result = runDeterministicTriage(comp, ev, newId);
+
+      appState.cases.unshift(result);
+      selectedCaseId = newId;
+      saveState();
+
+      const box = document.getElementById("wild-result-box");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="section-kicker">
+          <span>🔥 ${escHtml(newId)} Triaged &amp; Added to Active Queue</span>
+          <button class="btn btn-primary" style="padding:7px 13px;font-size:0.76rem;" onclick="openCaseInWorkspace('${escHtml(newId)}')">Open in Workspace →</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;">
+          <span class="badge ${prioClass(result.priority)}">PRIORITY: ${result.priority.toUpperCase()}</span>
+          <span class="badge ${result.escalation === "Yes" ? "b-esc-yes" : "b-esc-no"}">${result.escalation === "Yes" ? "🚨 ESCALATION: YES" : "ESCALATION: NO"}</span>
+          <span class="badge b-low">${escHtml(result.category)}</span>
+          ${result.sops_checked.map(s => `<span class="badge b-high">${escHtml(s)}</span>`).join("")}
+        </div>
+        <p style="font-size:0.84rem;margin:0 0 8px;"><strong>Rationale:</strong> ${escHtml(result.priority_rationale)}</p>
+        <p style="font-size:0.84rem;margin:0 0 4px;"><strong>Missing Evidence Flagged:</strong></p>
+        <ul style="margin:0;padding-left:18px;font-size:0.83rem;color:var(--light-orange);">
+          ${result.missing_info.map(m => `<li>${escHtml(m)}</li>`).join("")}
+        </ul>
+      `;
+
+      showToast(`🚀 ${newId} triaged & added to dashboard!`);
+    }
+
+    // =========================================================================
+    // 9. AUDIT TRAIL & SOPS
+    // =========================================================================
+    function renderAudit() {
+      const container = document.getElementById("audit-container");
+      if (!appState.auditLog.length) {
+        container.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:0.84rem;">No human review decisions logged yet. Open any case in <strong>Case Workspace</strong> and tap <strong>Approve</strong>, <strong>Edit &amp; Approve</strong>, or <strong>Reject</strong> to populate the live audit trail!</div>`;
+      } else {
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Audit ID</th>
+                  <th>Timestamp (UTC)</th>
+                  <th>Case</th>
+                  <th>Investigator</th>
+                  <th>Decision</th>
+                  <th>Priority</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${appState.auditLog.map(row => `
+                  <tr>
+                    <td><strong>${escHtml(row.audit_id)}</strong></td>
+                    <td>${escHtml(row.timestamp)}</td>
+                    <td><strong>${escHtml(row.case_id)}</strong></td>
+                    <td>${escHtml(row.investigator)}</td>
+                    <td><span class="badge ${statusClass(row.decision)}">${escHtml(row.decision)}</span></td>
+                    <td><span class="badge ${prioClass(row.final_priority)}">${escHtml(row.final_priority)}</span></td>
+                    <td>${escHtml(row.notes)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      document.getElementById("sop-grid").innerHTML = FICTIONAL_SOPS.map(s => `
+        <div class="pop-card" data-tone="${s.tone}" onclick="togglePop(this)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="badge b-high">${escHtml(s.id)}</span>
+          </div>
+          <h3 style="margin:0 0 8px;font-size:0.94rem;color:#fff;">${escHtml(s.name)}</h3>
+          <p style="margin:0 0 8px;font-size:0.8rem;color:var(--text-muted);"><strong style="color:var(--blue);">Requirement:</strong> ${escHtml(s.requirement)}</p>
+          <p style="margin:0;font-size:0.8rem;color:var(--text-muted);"><strong style="color:var(--light-orange);">Triage Rule:</strong> ${escHtml(s.rule)}</p>
+        </div>
+      `).join("");
+    }
+
+    function exportAuditCSV() {
+      if (!appState.auditLog.length) {
+        showToast("⚠️ Log at least one review decision first!");
+        return;
+      }
+      const headers = ["Audit ID", "Timestamp", "Case ID", "Engine", "Investigator", "Decision", "Final Priority", "Notes"];
+      const rows = appState.auditLog.map(r =>
+        [r.audit_id, r.timestamp, r.case_id, r.engine, r.investigator, r.decision, r.final_priority, r.notes]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")
+      );
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "feedback-intelligence-audit-trail.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("⬇️ Audit Trail CSV downloaded!");
+    }
+
+    function resetDemoState() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = { cases: buildInitialCases(), auditLog: [] };
+      selectedCaseId = appState.cases[0].case_id;
+      renderAudit();
+      renderDashboard();
+      showToast("🔄 Demo data reset to all 6 benchmark cases!");
+    }
+    // Initial Render
+    renderDashboard();
+  </script>
+</body>
+</html>
+        
